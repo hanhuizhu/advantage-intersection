@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>优势交叉点分析</title>
+<style>
+  :root {
+    --bg: #0f0f12;
+    --surface: #1a1a24;
+    --surface-hover: #252533;
+    --border: #2a2a3a;
+    --text-primary: #e8e8f0;
+    --text-secondary: #8888a0;
+    --accent-a: #6c5ce7;
+    --accent-b: #00b894;
+    --accent-c: #fd79a8;
+    --accent-d: #fdcb6e;
+    --accent-e: #74b9ff;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hero {
+    padding: 100px 0 60px;
+    text-align: center;
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(108,92,231,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 1;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    margin-top: 16px;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  section { padding: 60px 0; }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .section-subtitle {
+    color: var(--text-secondary);
+    font-size: .95rem;
+    margin-bottom: 32px;
+  }
+
+  /* Advantage cards */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 640px) {
+    .profile-grid { grid-template-columns: 1fr; }
+  }
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: border-color .2s, transform .2s;
+  }
+  .profile-card:hover {
+    border-color: var(--accent-a);
+    transform: translateY(-2px);
+  }
+  .profile-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .profile-card .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 500;
+    margin: 4px 4px 0 0;
+    background: rgba(255,255,255,.06);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+  .tag.a { border-color: rgba(108,92,231,.3); color: #a29bfe; background: rgba(108,92,231,.08); }
+  .tag.b { border-color: rgba(0,184,148,.3); color: #55efc4; background: rgba(0,184,148,.08); }
+  .tag.c { border-color: rgba(253,121,168,.3); color: #fd79a8; background: rgba(253,121,168,.08); }
+  .tag.d { border-color: rgba(253,203,110,.3); color: #fdcb6e; background: rgba(253,203,110,.08); }
+  .tag.e { border-color: rgba(116,185,255,.3); color: #74b9ff; background: rgba(116,185,255,.08); }
+
+  /* Intersection diagram */
+  .venn-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 0;
+  }
+  .venn-row {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .venn-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: transform .3s;
+  }
+  .venn-circle:hover { transform: scale(1.05); }
+  .venn-circle.a {
+    background: rgba(108,92,231,.2);
+    border: 2px solid var(--accent-a);
+    color: #a29bfe;
+  }
+  .venn-circle.b {
+    background: rgba(0,184,148,.2);
+    border: 2px solid var(--accent-b);
+    color: #55efc4;
+  }
+  .venn-circle.c {
+    background: rgba(253,121,168,.2);
+    border: 2px solid var(--accent-c);
+    color: #fd79a8;
+  }
+
+  .venn-intersection {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+  }
+  .venn-intersection h4 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--accent-d);
+  }
+  .venn-intersection p {
+    color: var(--text-secondary);
+    font-size: .95rem;
+  }
+
+  /* Direction cards */
+  .directions { display: flex; flex-direction: column; gap: 20px; }
+  .direction-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: border-color .2s;
+  }
+  .direction-card:hover { border-color: var(--accent-e); }
+  .direction-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .direction-card .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: rgba(0,184,148,.15);
+    color: #55efc4;
+    margin-left: 8px;
+  }
+  .direction-card p { color: var(--text-secondary); font-size: .92rem; line-height: 1.8; }
+  .direction-card ul {
+    margin-top: 12px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    font-size: .9rem;
+  }
+  .direction-card ul li { margin-bottom: 6px; }
+
+  .connector-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    color: var(--border);
+  }
+
+  /* Method section */
+  .method-steps {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px 0;
+  }
+  .method-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+    min-width: 140px;
+    max-width: 200px;
+    transition: border-color .2s;
+  }
+  .method-step:hover { border-color: var(--accent-a); }
+  .method-step .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(108,92,231,.15);
+    color: var(--accent-a);
+    font-weight: 700;
+    font-size: .9rem;
+    margin-bottom: 10px;
+  }
+  .method-step h4 { font-size: .92rem; margin-bottom: 6px; }
+  .method-step p { font-size: .82rem; color: var(--text-secondary); }
+  .method-step .arrow { color: var(--border); font-size: 1.2rem; }
+
+  .footer {
+    text-align: center;
+    padding: 40px 0 60px;
+    color: var(--text-secondary);
+    font-size: .85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+  .footer span { color: var(--accent-c); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="container">
+    <h1>优势交叉点分析</h1>
+    <p>基于两个人各自核心优势，找到能力的交叉区域，锁定最具差异化的破局方向。</p>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <h2 class="section-title">核心能力画像</h2>
+    <p class="section-subtitle">一张图看清各自的核心能力</p>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h3>🧑 你</h3>
+        <div>
+          <span class="tag a">⚛ 前端工程（前10%）</span>
+          <span class="tag a">📐 业务拆解</span>
+          <span class="tag a">🎯 目标达成</span>
+          <span class="tag a">🤖 AI 工具链</span>
+          <span class="tag a">📖 历史认知（兴趣）</span>
+          <span class="tag a">🌐 翻墙信息获取</span>
+        </div>
+      </div>
+      <div class="profile-card">
+        <h3>👩 你太太</h3>
+        <div>
+          <span class="tag b">🗣 英语导游</span>
+          <span class="tag b">🧳 带团实战经验</span>
+          <span class="tag b">🏛 入境旅游场景</span>
+          <span class="tag b">🌍 跨文化沟通</span>
+          <span class="tag b">📋 旅行交付全链路</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2 class="section-title">优势交叉区域</h2>
+    <p class="section-subtitle">你们的优势在哪些领域相遇</p>
+
+    <div class="venn-area">
+      <div class="venn-row">
+        <div class="venn-circle a">前端·业务拆解·AI<br>历史视角·信息获取</div>
+        <div class="venn-circle b">英语导游·带团实战<br>入境游场景·跨文化</div>
+      </div>
+      <div class="connector-line">
+        <svg width="24" height="16" viewBox="0 0 24 16" fill="none"><path d="M12 0L12 12M12 12L8 8M12 12L16 8" stroke="#6c5ce7" stroke-width="2"/></svg>
+      </div>
+      <div class="venn-intersection">
+        <h4>✦ 交集：入境游 × 内容 × 工具</h4>
+        <p>
+          你懂产品和技术落地，太太懂入境游的真实交付场景。<br>
+          IT 改造旅游行业的洼地大量存在，<br>
+          而入境游这个细分赛道的信息化程度比国内游更低。<br>
+          你们的能力在这个交叉点上几乎没有直接竞品。
+        </p>
+      </div>
+    </div>
+
+    <div style="margin-top: 48px;">
+      <h3 style="font-size: 1.1rem; margin-bottom: 20px;">具体交集方向</h3>
+      <div class="directions">
+
+        <div class="direction-card">
+          <h3>1️⃣ 入境游 AI 行程规划工具 <span class="badge">highest</span></h3>
+          <p>
+            定制游行业现状：客服/销售收到用户需求，手动查资料排行程，严重依赖个人经验，效率低。
+            做一个轻量级 AI 行程规划工具，输入需求 → AI 生成行程（结合历史文化景点）。
+            服务对象：中小定制游公司、独立旅行定制师、入境游地接社。
+          </p>
+          <ul>
+            <li>太太的一线经验直接决定产品方向和优先级</li>
+            <li>你的前端 + AI 能力快速出 MVP</li>
+            <li>入境游的信息化程度低，竞争少</li>
+          </ul>
+        </div>
+
+        <div class="direction-card">
+          <h3>2️⃣ 深度文化内容的英文产品化 <span class="badge">高</span></h3>
+          <p>
+            外国游客来中国买的不只是风景，更是文化体验。但目前英文深度介绍中国历史文化的优质内容严重匮乏。
+            你们可以生产"结构化 + 深度 + 英文"的目的地文化内容，作为旅游产品的上游增值服务。
+          </p>
+          <ul>
+            <li>你翻墙获取海外资料 + 历史兴趣决定内容深度</li>
+            <li>太太的英语能力 = 天然的内容翻译和把关</li>
+            <li>可做成付费内容、导游解说配套、或直接卖给旅行社</li>
+          </ul>
+        </div>
+
+        <div class="direction-card">
+          <h3>3️⃣ 旅行社 AI 辅助工具 <span class="badge">中</span></h3>
+          <p>
+            中小旅行社大量工作靠人肉：报价手打、行程手工排、朋友圈手动发。
+            做一个极轻的 AI 工具：自动生成报价单/行程单、辅助内容营销、客户咨询自动回复。
+            门槛低、需求真实、一个人用 Claude Code 就能出 MVP。
+          </p>
+          <ul>
+            <li>太太提供真实的工作流和痛点</li>
+            <li>MVP 周期短（1-2 周可出原型）</li>
+            <li>可先拿她认识的旅行社试水验证</li>
+          </ul>
+        </div>
+
+        <div class="direction-card">
+          <h3>4️⃣ 导游 AI 辅助讲解平台 <span class="badge">中</span></h3>
+          <p>
+            导游带团时需要根据不同游客背景灵活调整讲解内容。
+            做一个 AI 讲解助手：输入景点名称 + 游客背景（国籍/年龄/兴趣），AI 自动生成适合的讲解词。
+            可配合语音生成，作为导游的实时辅助工具。
+          </p>
+          <ul>
+            <li>太太是目标用户，自己就是产品验证人</li>
+            <li>历史兴趣 + 翻墙获取的国外视角 = 讲解深度壁垒</li>
+            <li>可面向 C 端（导游个人订阅）或 B 端（旅行社采购）</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2 class="section-title">行动方法论</h2>
+    <p class="section-subtitle">把能力交叉变成可执行的闭环</p>
+    <div class="method-steps">
+      <div class="method-step">
+        <div class="num">1</div>
+        <h4>找场景</h4>
+        <p>太太讲一遍带团完整工作流，从接单到送团</p>
+      </div>
+      <div style="color: var(--border); font-size: 1.5rem; align-self: center;">→</div>
+      <div class="method-step">
+        <div class="num">2</div>
+        <h4>找链路</h4>
+        <p>画出每个环节的流转，谁做了什么、用了什么工具</p>
+      </div>
+      <div style="color: var(--border); font-size: 1.5rem; align-self: center;">→</div>
+      <div class="method-step">
+        <div class="num">3</div>
+        <h4>找痛点</h4>
+        <p>标记每一个低效、烦人、易出错的环节</p>
+      </div>
+      <div style="color: var(--border); font-size: 1.5rem; align-self: center;">→</div>
+      <div class="method-step">
+        <div class="num">4</div>
+        <h4>做工具</h4>
+        <p>挑一个最痛的，用 Claude Code 一个周末做出原型</p>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 12px; color: var(--text-secondary); font-size: .9rem;">
+      验证闭环 → 拿给太太的同行试用 → 收集反馈 → 迭代或 pivot
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <div class="container">
+    <p>Made with <span>❤</span> · Powered by Claude Code</p>
+    <p style="margin-top: 4px;">能力交叉点分析 · 2025</p>
+  </div>
+</div>
+
+</body>
+</html>
